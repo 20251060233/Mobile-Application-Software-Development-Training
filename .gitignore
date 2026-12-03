@@ -1,0 +1,28 @@
+# Cordova / Node / Android 常见忽略
+node_modules/
+platforms/android/build/
+platforms/android/.gradle/
+platforms/android/app/build/
+.gradle/
+.idea/
+.vscode/
+*.apk
+*.aab
+*.log
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+*.bak
+
+# 大体积临时文件（报告草稿）
+*.md.bak
+
+# 图片源文件（我们只保留处理好的 mipmap png 和 www/img/logo.png）
+icon-source*.png
+icon-clean-source.png
+icon-preview-512.png
+
+# Windows 临时文件
+$RECYCLE.BIN/
+System Volume Information/

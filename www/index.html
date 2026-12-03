@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <!-- Cordova 必须 viewport 设置，否则 WebView 布局会错位 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>阅读笔记</title>
+
+  <!-- Bootstrap 5 CDN：Cordova WebView 里可用（Android 允许外网） -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body>
+
+  <!-- ========== 顶部标题栏 ========== -->
+  <header class="bg-primary text-white py-3 px-3 shadow-sm sticky-top">
+    <h5 class="m-0 text-center fw-bold" id="pageTitle">阅读笔记</h5>
+  </header>
+
+  <!-- ========== 主内容区（四个 div，同一时刻只显示一个） ========== -->
+  <main class="pb-5" id="mainContent">
+
+    <!-- ===== 页面 1：首页（统计 + 最近记录） ===== -->
+    <section class="page d-block" id="page-home">
+      <div class="container-fluid py-3">
+        <!-- 统计卡片 -->
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <div class="card bg-light h-100">
+              <div class="card-body text-center">
+                <div class="text-muted small">笔记总数</div>
+                <div class="display-6 fw-bold text-primary" id="statTotal">0</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="card bg-light h-100">
+              <div class="card-body text-center">
+                <div class="text-muted small">本月新增</div>
+                <div class="display-6 fw-bold text-success" id="statMonth">0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 最近阅读 -->
+        <h6 class="fw-bold mb-2 text-secondary">📖 最近阅读</h6>
+        <div id="recentList" class="list-group"></div>
+        <div id="recentEmpty" class="text-center text-muted py-5 d-none">
+          <div class="fs-1">📚</div>
+          <div>还没有笔记，快去新增一条吧！</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 页面 2：新增笔记（同学 A 负责） ===== -->
+    <section class="page d-none" id="page-input">
+      <div class="container-fluid py-3">
+        <form id="noteForm" class="needs-validation" novalidate>
+
+          <!-- 书名 -->
+          <div class="mb-3">
+            <label class="form-label fw-bold">书名 <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="inputBookName" placeholder="例如：活着" required />
+            <div class="invalid-feedback">请输入书名</div>
+          </div>
+
+          <!-- 作者 -->
+          <div class="mb-3">
+            <label class="form-label fw-bold">作者</label>
+            <input type="text" class="form-control" id="inputAuthor" placeholder="例如：余华" />
+          </div>
+
+          <!-- 标签（下拉） + 自定义标签 -->
+          <div class="mb-3">
+            <label class="form-label fw-bold">标签</label>
+            <select class="form-select" id="inputTag">
+              <option value="文学">文学</option>
+              <option value="计算机">计算机</option>
+              <option value="历史">历史</option>
+              <option value="哲学">哲学</option>
+              <option value="小说">小说</option>
+              <option value="科技">科技</option>
+              <option value="其他">其他</option>
+            </select>
+          </div>
+
+          <!-- 阅读日期（点击触发 datepicker 插件） -->
+          <div class="mb-3">
+            <label class="form-label fw-bold">阅读日期 <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="inputDate" placeholder="点击选择日期" readonly required />
+            <div class="invalid-feedback">请选择阅读日期</div>
+          </div>
+
+          <!-- 摘抄内容 -->
+          <div class="mb-3">
+            <label class="form-label fw-bold">摘抄内容</label>
+            <textarea class="form-control" id="inputExcerpt" rows="3" placeholder="把打动你的那段话贴在这里..."></textarea>
+          </div>
+
+          <!-- 心得体会 -->
+          <div class="mb-3">
+            <label class="form-label fw-bold">心得体会</label>
+            <textarea class="form-control" id="inputFeeling" rows="3" placeholder="你读后的想法..."></textarea>
+          </div>
+
+          <!-- 拍照 / 上传图片 -->
+          <div class="mb-3">
+            <label class="form-label fw-bold">书籍封面 / 书页照片</label>
+            <div class="d-flex gap-2 mb-2">
+              <button type="button" class="btn btn-outline-primary flex-fill" id="btnCamera">📷 调用相机拍照</button>
+              <button type="button" class="btn btn-outline-secondary flex-fill" id="btnGallery">🖼️ 从相册选择</button>
+            </div>
+            <!-- 图片预览区 -->
+            <div id="imagePreviewArea" class="d-none">
+              <img id="imagePreview" class="img-fluid rounded border w-100" alt="图片预览" />
+              <button type="button" class="btn btn-sm btn-outline-danger mt-1" id="btnRemoveImage">✕ 移除图片</button>
+            </div>
+          </div>
+
+          <!-- 加分项：星级评分 + 阅读状态 -->
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label fw-bold">推荐指数</label>
+              <select class="form-select" id="inputRating">
+                <option value="1">⭐</option>
+                <option value="2">⭐⭐</option>
+                <option value="3" selected>⭐⭐⭐</option>
+                <option value="4">⭐⭐⭐⭐</option>
+                <option value="5">⭐⭐⭐⭐⭐</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-bold">阅读状态</label>
+              <select class="form-select" id="inputStatus">
+                <option value="读完">读完</option>
+                <option value="在读">在读</option>
+                <option value="未开始">未开始</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 提交按钮 -->
+          <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">💾 保存笔记</button>
+
+        </form>
+      </div>
+    </section>
+
+    <!-- ===== 页面 3：笔记列表（同学 B 负责） ===== -->
+    <section class="page d-none" id="page-list">
+      <div class="container-fluid py-3">
+        <!-- 搜索框 -->
+        <div class="mb-2">
+          <input type="text" class="form-control" id="searchInput" placeholder="🔍 搜索书名、作者、摘抄关键词" />
+        </div>
+        <!-- 标签筛选 -->
+        <div class="d-flex gap-2 flex-wrap mb-3" id="tagFilterBar"></div>
+
+        <!-- 笔记卡片列表 -->
+        <div id="noteCardList"></div>
+        <div id="listEmpty" class="text-center text-muted py-5 d-none">
+          <div class="fs-1">📭</div>
+          <div>没有匹配的笔记</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 页面 4：笔记详情（点击卡片展开 / 同学 B 负责） ===== -->
+    <section class="page d-none" id="page-detail">
+      <div class="container-fluid py-3">
+        <button class="btn btn-sm btn-outline-secondary mb-3" id="btnBackToList">← 返回列表</button>
+        <div id="detailContent"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========== 底部 Tab Bar（四个切换按钮） ========== -->
+  <nav class="navbar fixed-bottom navbar-light bg-white border-top shadow-sm">
+    <div class="container-fluid px-0">
+      <button class="nav-btn flex-fill py-2 text-center active" data-target="page-home">
+        <div class="fs-4">🏠</div><div class="small">首页</div>
+      </button>
+      <button class="nav-btn flex-fill py-2 text-center" data-target="page-input">
+        <div class="fs-4">➕</div><div class="small">新增</div>
+      </button>
+      <button class="nav-btn flex-fill py-2 text-center" data-target="page-list">
+        <div class="fs-4">📋</div><div class="small">列表</div>
+      </button>
+      <button class="nav-btn flex-fill py-2 text-center" data-target="page-detail" hidden>
+        <div class="fs-4">ℹ️</div><div class="small">详情</div>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ========== Toast 提示（纯 JS 实现，不依赖 Cordova 插件） ========== -->
+  <!-- 说明：cordova-plugin-toast 非官方插件、维护状态不稳定，用 20 行 JS 就能实现 -->
+  <div id="toastBox" class="toast-box"></div>
+
+  <!-- Bootstrap JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- 业务脚本：顺序 = 数据层 → A 模块 → B 模块 → 主控制 -->
+  <script src="js/storage.js"></script>
+  <script src="js/a-input.js"></script>
+  <script src="js/b-list.js"></script>
+  <script src="js/app.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,113 @@
+/* =========================================================
+   阅读笔记 App —— 全局样式
+   ========================================================= */
+
+/* 防止 Cordova WebView 出现滚动回弹 */
+html, body {
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background-color: #f5f7fa;
+}
+
+body {
+  padding-bottom: 60px;  /* 给底部 tab bar 留空间 */
+}
+
+/* ========== Tab Bar ========== */
+.nav-btn {
+  background: none;
+  border: none;
+  color: #888;
+  transition: color 0.2s;
+  cursor: pointer;
+}
+.nav-btn.active {
+  color: #0d6efd;   /* Bootstrap primary 色 */
+  font-weight: bold;
+}
+.nav-btn:active {
+  opacity: 0.7;
+}
+
+/* ========== 笔记卡片（列表页） ========== */
+.note-card {
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  margin-bottom: 10px;
+  transition: transform 0.15s;
+  cursor: pointer;
+}
+.note-card:active {
+  transform: scale(0.98);
+}
+.note-card .card-title {
+  font-weight: bold;
+  margin-bottom: 4px;
+}
+.note-card .tag-badge {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: #eef3ff;
+  color: #0d6efd;
+}
+
+/* ========== 详情页 ========== */
+.detail-img {
+  max-height: 400px;
+  object-fit: contain;
+  border-radius: 12px;
+}
+
+/* ========== Toast 提示框（纯 JS 实现） ========== */
+/* 为什么不用 cordova-plugin-toast？
+   1) 它不是 Cordova 官方插件，维护状态不稳定
+   2) 第三方插件很多已经几年没更新，跟 Cordova 13 兼容性不确定
+   3) 这里只需要 20 行 CSS + 10 行 JS 就能实现，而且浏览器调试也能用
+*/
+.toast-box {
+  position: fixed;
+  top: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  pointer-events: none;
+}
+.toast-msg {
+  background: rgba(0,0,0,0.8);
+  color: #fff;
+  padding: 10px 20px;
+  border-radius: 24px;
+  font-size: 14px;
+  margin-bottom: 8px;
+  animation: toastIn 0.25s ease, toastOut 0.25s ease 1.5s forwards;
+}
+.toast-msg.success { background: rgba(16,185,129,0.95); }
+.toast-msg.error   { background: rgba(239,68,68,0.95); }
+@keyframes toastIn  { from { opacity: 0; transform: translateY(-10px);} to { opacity: 1; transform: translateY(0);} }
+@keyframes toastOut { to { opacity: 0; transform: translateY(-10px);} }
+
+/* ========== 图片预览 ========== */
+#imagePreviewArea {
+  padding: 8px;
+  background: #f8f9fa;
+  border-radius: 8px;
+}
+
+/* ========== 标签筛选胶囊 ========== */
+.tag-chip {
+  border: 1px solid #dee2e6;
+  background: #fff;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  cursor: pointer;
+  color: #555;
+}
+.tag-chip.active {
+  background: #0d6efd;
+  color: #fff;
+  border-color: #0d6efd;
+}
